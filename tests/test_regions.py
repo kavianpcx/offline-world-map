@@ -1,9 +1,13 @@
 import json
 from pathlib import Path
+import io
 import tempfile
 import unittest
 
-from tools.download_region import ROOT, candidate_tiles, move_no_replace, region, validate_bbox
+from unittest.mock import patch
+from urllib.error import URLError
+
+from tools.download_region import ROOT, archive_url, candidate_tiles, move_no_replace, region, validate_bbox
 
 
 class RegionTest(unittest.TestCase):
@@ -44,3 +48,16 @@ class RegionTest(unittest.TestCase):
             move_no_replace(source, dest)
             self.assertEqual(dest.read_bytes(), b"expected")
             self.assertRaises(FileExistsError, move_no_replace, source, dest)
+
+    def test_build_listing_identity_filter_and_fallback(self):
+        mock = [{"key":"20261211.pmtiles","version":"4.15.2"},
+                {"key":"20261212.pmtiles","version":"4.15.2"},
+                {"key":"20261213.pmtiles","version":"5.0.0"}, "invalid"]
+        with patch("tools.download_region.urlopen", return_value=io.BytesIO(json.dumps(mock).encode())) as open_it:
+            self.assertTrue(archive_url().endswith("20261212.pmtiles"))
+            self.assertEqual(open_it.call_args.args[0].get_header("Accept"), "application/json")
+            self.assertIn("OfflineWorldMap",open_it.call_args.args[0].get_header("User-agent"))
+        with patch("tools.download_region.urlopen", side_effect=URLError("network unavailable")):
+            with self.assertRaisesRegex(ValueError, "--build YYYYMMDD"):
+                archive_url()
+            self.assertTrue(archive_url("20261212").endswith("20261212.pmtiles"))

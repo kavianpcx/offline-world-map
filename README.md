@@ -39,6 +39,8 @@ Install the [official PMTiles CLI](https://docs.protomaps.com/pmtiles/cli). Put 
 python3 tools/download_region.py region.json
 ```
 
+If the build listing is unavailable, choose a current v4 build date from the official listing and add `--build YYYYMMDD`.
+
 On Windows use `py -3` if `python3` isn't available. If the CLI is not on PATH, pass `--pmtiles /path/to/pmtiles` (quote paths containing spaces). Use `--plan-only` for an offline preview, or `--out my-area.pmtiles` to choose a new output file. The command gets the current official Protomaps v4 build and downloads just the selected ranges. Open the resulting `.pmtiles` in **planet.html**. It works offline after the download and one-time viewer setup.
 
 Country mode uses the bundled, simplified Natural Earth country boundary, not a rectangular cutout; tile edges can include neighbors and overseas territories can make a download larger. Cities use a box that extends approximately the selected radius from the center. A conservative 15,000 candidate-tile guard blocks large regions at high detail; lower the detail or select a smaller custom area. Candidate tile counts are not file-size estimates. Areas crossing the date line can be downloaded as two custom boxes if needed.

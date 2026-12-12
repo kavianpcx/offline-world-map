@@ -11,7 +11,8 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 LAT = 85.0511287
@@ -100,10 +101,20 @@ def archive_url(date=None):
             raise ValueError("Build date must be YYYYMMDD.")
         datetime.strptime(date, "%Y%m%d")
         return f"{SOURCE}{date}.pmtiles"
-    with urlopen(BUILDS, timeout=30) as response:
-        rows = json.loads(response.read(2_000_000))
+    request = Request(BUILDS, headers={
+        "Accept": "application/json",
+        "User-Agent": "OfflineWorldMap/1.0 (+https://github.com/kavianpcx/offline-world-map)",
+    })
+    try:
+        with urlopen(request, timeout=30) as response:
+            rows = json.loads(response.read(2_000_000))
+    except (URLError, ValueError, UnicodeError) as err:
+        raise ValueError("Could not read the official build listing. See "
+                         "https://maps.protomaps.com/builds/ and rerun with --build YYYYMMDD.") from err
+    if not isinstance(rows, list):
+        raise ValueError("Unexpected official build listing. Select a current v4 date with --build YYYYMMDD.")
     names = [row["key"] for row in rows
-             if str(row.get("version", "")).startswith("4.")
+             if isinstance(row, dict) and str(row.get("version", "")).startswith("4.")
              and re.fullmatch(r"[0-9]{8}\.pmtiles", str(row.get("key", "")))]
     if not names:
         raise ValueError("Official listing contains no current Protomaps v4 build.")
