@@ -29,6 +29,20 @@ The optional **Detailed map** viewer opens a **local Protomaps v4 vector PMTiles
 
 The rendered vector tiles are a [selection of map layers and properties](https://docs.protomaps.com/basemaps/layers), not every record in OpenStreetMap or every street on Earth. Data coverage and names depend on the snapshot and location. **No built-in directions, street-address search, or Google Maps data.** Data is from OpenStreetMap/Natural Earth as packaged by Protomaps; keep [OpenStreetMap attribution and ODbL notices](https://www.openstreetmap.org/copyright).
 
+### Download only one city or country
+
+Open **[Download a region](region.html)**. Search a bundled **city** (and choose its approximate radius), select a **country or territory**, or enter a **custom bounding box** for a city or area that is not listed. Pick a detail level and **Save download profile**. The browser only creates a small `region.json`; no map files or tracking requests leave this page.
+
+Install the [official PMTiles CLI](https://docs.protomaps.com/pmtiles/cli). Put the profile in the extracted project folder and run:
+
+```bash
+python3 tools/download_region.py region.json
+```
+
+On Windows use `py -3` if `python3` isn't available. If the CLI is not on PATH, pass `--pmtiles /path/to/pmtiles` (quote paths containing spaces). Use `--plan-only` for an offline preview, or `--out my-area.pmtiles` to choose a new output file. The command gets the current official Protomaps v4 build and downloads just the selected ranges. Open the resulting `.pmtiles` in **planet.html**. It works offline after the download and one-time viewer setup.
+
+Country mode uses the bundled, simplified Natural Earth country boundary, not a rectangular cutout; tile edges can include neighbors and overseas territories can make a download larger. Cities use a box that extends approximately the selected radius from the center. A conservative 15,000 candidate-tile guard blocks large regions at high detail; lower the detail or select a smaller custom area. Candidate tile counts are not file-size estimates. Areas crossing the date line can be downloaded as two custom boxes if needed.
+
 ### Raw worldwide data for app developers
 
 If you need to process *all recorded OSM features and available tags* rather than the display subset, get the separate official [Planet OSM PBF snapshot and matching checksum](https://planet.openstreetmap.org/pbf/). This is a raw OSM database export, not a file the viewer can open. It includes OSM-mapped nodes, ways, relations and tags at that point in time, not features nobody mapped. Use an OSM-aware import pipeline (such as osmium or Planetiler) and plan disk space for processing/indexes as well as the download. Routing, geocoding, address search or custom styles need their own data-processing pipeline; a PBF or PMTiles file alone does not provide those services.
@@ -79,3 +93,5 @@ The Chromium smoke tests open `file://` with networking disabled. Install Python
 کد نمایشگر متن‌بازه و مجوز MIT داره. داده‌های Natural Earth در مالکیت عمومی هستن و نقشه از گوگل دانلود نشده.
 
 ZIP رو کامل استخراج کن و `index.html` رو باز کن. مرز کشورها، ۲۴۳ شهر و نقطهٔ جمعیتی و یه نمونهٔ واقعی از جاده‌های اطراف لس‌آنجلس، کالیفرنیا، آمریکا بدون اینترنت نمایش داده می‌شن. نقشه خیابون‌ها و مسیریابی کل دنیا رو نداره. برای نقشهٔ پرجزئیات جهانی، طبق بخش **Detailed world map** فایل کامل Protomaps رو یک‌بار جداگانه بگیر، بعد در `planet.html` آفلاین بازش کن. خودِ فایل حجیم داخل GitHub نیست. برای نمایش جاده‌ها یا نقاط پروژهٔ خودت، فایل GeoJSON محلی رو از **Import local GeoJSON** انتخاب کن. راهنمای ساخت با داده‌های دقیق‌تر OpenStreetMap هم بالاتر هست.
+
+اگر فقط شهر یا کشور خاصی رو می‌خوای، **Download a region** رو باز کن، محدوده و جزئیات رو انتخاب کن و پروفایل رو ذخیره کن. دستور بالا فقط همون محدوده رو دانلود می‌کنه؛ بعد نقشه رو آفلاین در `planet.html` باز کن.

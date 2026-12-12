@@ -1,0 +1,16 @@
+.region-panel { padding: .8rem 1rem 1rem; }
+.region-panel p { margin: .25rem 0 1rem; color: #bfd9d0; line-height: 1.5; max-width: 74ch; }
+.steps { border-top: 1px solid #46615c; }
+h2 { font-size: 1.2rem; }
+form { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+form > div { display: flex; flex-direction: column; gap: .55rem; }
+[hidden] { display: none !important; }
+select, input, button { max-width: 100%; font: inherit; color: inherit; background: #233739; border: 1px solid #577876; border-radius: .4rem; min-height: 2.45rem; padding: .38rem .55rem; }
+button:not([disabled]) { cursor: pointer; }
+button[disabled] { opacity: .56; }
+fieldset { min-width: 0; max-width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 12rem)); gap: .5rem; border: 1px solid #577876; border-radius: .45rem; }
+fieldset input { display: block; width: 100%; }
+#kind, #find, #query, #match { width: min(28rem, 100%); }
+#region-summary { margin: .35rem 0; }
+#region-summary[data-error] { color: #ffc0ad; }
+pre { max-width: 100%; overflow: auto; padding: .65rem; background: #142326; border-radius: .35rem; }

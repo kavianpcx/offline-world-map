@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+  <title>Offline World Map · Download a region</title>
+  <link rel="stylesheet" href="planet.css">
+  <link rel="stylesheet" href="region.css">
+  <script defer src="data/world-data.js"></script>
+  <script defer src="data/places-data.js"></script>
+  <script defer src="region.js"></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">OFFLINE WORLD MAP</p><h1>Download a region</h1></div>
+    <nav><a href="index.html">World overview</a> · <a href="planet.html">Detailed map</a></nav>
+  </header>
+  <main>
+    <section class="region-panel">
+      <p>Prepare a city, country, or custom region. This page works offline and saves a small profile. Run the command below while online to download its map, then open the resulting <code>.pmtiles</code> in the detailed map.</p>
+      <form id="region-form">
+        <label for="kind">Region type</label>
+        <select id="kind">
+          <option value="city">City</option>
+          <option value="country">Country or territory</option>
+          <option value="custom">Custom area</option>
+        </select>
+        <div id="find">
+          <label for="query">Search in English or Persian</label>
+          <input id="query" type="search" autocomplete="off" placeholder="Search bundled places">
+          <label for="match">Matching region</label>
+          <select id="match"></select>
+        </div>
+        <div id="radius-row">
+          <label for="radius">City search radius (km)</label>
+          <input id="radius" type="number" value="15" min="2" max="100" step="1">
+        </div>
+        <fieldset id="coordinates" hidden>
+          <legend>Bounding box in degrees</legend>
+          <label>West longitude <input id="west" type="number" step="any"></label>
+          <label>South latitude <input id="south" type="number" step="any"></label>
+          <label>East longitude <input id="east" type="number" step="any"></label>
+          <label>North latitude <input id="north" type="number" step="any"></label>
+        </fieldset>
+        <label for="zoom">Maximum map detail</label>
+        <select id="zoom">
+          <option value="8">8 · Low detail</option>
+          <option value="10">10 · Regional overview</option>
+          <option value="12" selected>12 · Main roads</option>
+          <option value="14">14 · More local streets</option>
+          <option value="15">15 · Highest archive detail</option>
+        </select>
+        <p id="region-summary" role="status"></p>
+        <button id="save-profile" type="submit" disabled>Save download profile</button>
+      </form>
+    </section>
+    <section class="region-panel steps" aria-labelledby="download-heading">
+      <h2 id="download-heading">Download the selected map</h2>
+      <p>Install the <a href="https://docs.protomaps.com/pmtiles/cli">official PMTiles CLI</a> and put the profile in the project folder. Run:</p>
+      <pre><code>python3 tools/download_region.py region.json</code></pre>
+      <p>Then open the output in <a href="planet.html">Detailed map</a>. Country selection uses simplified country boundaries, and tile edges may include neighboring areas. City search only covers bundled places; use custom bounds for any other city.</p>
+    </section>
+  </main>
+  <footer><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Protomaps · Natural Earth</span></footer>
+</body>
+</html>
