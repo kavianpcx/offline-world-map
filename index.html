@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Offline World Map</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data/world-data.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">NATURAL EARTH · 1:110M</p><h1>Offline World Map</h1></div>
+    <p class="pill">No API key · Local data</p>
+  </header>
+  <main>
+    <section class="panel" aria-label="World map viewer">
+      <div class="toolbar">
+        <label for="country">Find a country or territory</label>
+        <input id="country" type="search" autocomplete="off" placeholder="e.g. Iran or ایران" aria-controls="matches">
+        <div class="buttons" aria-label="Map controls">
+          <button type="button" id="minus" aria-label="Zoom out">−</button>
+          <button type="button" id="plus" aria-label="Zoom in">+</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+      <ul id="matches" aria-label="Search results" hidden></ul>
+      <svg id="map" viewBox="0 0 360 180" role="img" aria-label="World countries map; use search to select a country" xmlns="http://www.w3.org/2000/svg">
+        <g id="grid" aria-hidden="true"></g>
+        <g id="land"></g>
+      </svg>
+      <div class="status">
+        <span id="status" role="status">Loading local map…</span>
+        <span>Drag to pan · Use + / − to zoom</span>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Made with Natural Earth · Public-domain map data</span>
+    <a id="download" href="data/world.geojson" download="world.geojson">Download GeoJSON</a>
+  </footer>
+</body>
+</html>

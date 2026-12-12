@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #10191c;
+  color: #e8f4ec;
+  --muted: #a9beb8;
+  --edge: #38514d;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1160px; padding: 1.4rem clamp(1rem, 3vw, 2.5rem); }
+header, footer, .status { display: flex; justify-content: space-between; gap: .75rem; align-items: center; flex-wrap: wrap; }
+header { margin-bottom: 1.2rem; }
+h1 { margin: .25rem 0 0; font-size: clamp(1.75rem, 5vw, 3rem); letter-spacing: -.04em; }
+.eyebrow { margin: 0; color: #8be3b5; font-size: .73rem; font-weight: 750; letter-spacing: .16em; }
+.pill { color: #b6e6c8; background: #203931; border: 1px solid var(--edge); border-radius: 2rem; padding: .38rem .8rem; margin: 0; font-size: .83rem; }
+.panel { position: relative; border: 1px solid var(--edge); border-radius: 1rem; overflow: hidden; background: #152226; }
+.toolbar { padding: .7rem; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.toolbar label { font-size: .86rem; color: var(--muted); }
+input, button { font: inherit; color: inherit; background: #203234; border: 1px solid #54716b; border-radius: .55rem; min-height: 2.55rem; padding: .4rem .65rem; }
+input { flex: 1 1 11rem; min-width: 0; }
+.buttons { display: flex; gap: .35rem; }
+button { cursor: pointer; min-width: 2.55rem; }
+button:hover { background: #35534b; }
+:focus-visible { outline: 2px solid #f9d782; outline-offset: 2px; }
+#matches { padding: .5rem .7rem; margin: 0; list-style: none; max-height: 10.5rem; overflow: auto; }
+#matches button { width: 100%; text-align: left; }
+#matches li + li { margin-top: .3rem; }
+#map { display: block; width: 100%; background: #102a36; cursor: grab; touch-action: none; }
+#map.dragging { cursor: grabbing; }
+#grid path { stroke: #274957; stroke-width: .55; vector-effect: non-scaling-stroke; }
+#land path { fill: #568879; stroke: #122e31; stroke-width: .75; vector-effect: non-scaling-stroke; cursor: pointer; }
+#land path:hover { fill: #7bbb9e; }
+#land path.selected { fill: #f1c570; stroke: #332b19; }
+.status, footer { font-size: .82rem; padding: .7rem; color: var(--muted); }
+footer { padding: .75rem 0; }
+a { color: #a4e7c2; }
+@media (max-width: 520px) { .toolbar label { width: 100%; } .buttons { flex-shrink: 0; } }
