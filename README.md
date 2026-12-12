@@ -1,6 +1,6 @@
 # Offline World Map
 
-An **MIT-licensed** map viewer and reusable offline GeoJSON, with no API key, map service, or external runtime dependencies. The bundled Natural Earth data is public domain. **No Google Maps content is included.**
+An **MIT-licensed** map viewer and reusable offline GeoJSON, with no API key or map service at runtime. The bundled Natural Earth data is public domain. **No Google Maps content is included.**
 
 | Layer | Included | Scale / detail |
 | --- | --- | --- |
@@ -8,6 +8,30 @@ An **MIT-licensed** map viewer and reusable offline GeoJSON, with no API key, ma
 | [Cities and towns](data/places.geojson) | 243 searchable points, including Los Angeles | Selected populated places, Natural Earth 1:110m |
 | [Los Angeles road example](examples/los-angeles-roads.geojson) | 29 real Natural Earth road features | Small 1:10m regional example; not a street network |
 | Custom overlay | Your local GeoJSON file | Detail depends on the data you supply |
+
+## Detailed world map: roads, cities, and boundaries
+
+The optional **Detailed map** viewer opens a **local Protomaps v4 vector PMTiles** archive. A full planet archive is worldwide in Web Mercator (roughly ±85° latitude); a regional archive shows only its selected region. The same viewer works with either. On its map you can inspect cities and towns, road lines and names where mapped, administrative boundaries, water, and buildings/POIs where present and zoomed in. The archive is not included in GitHub.
+
+1. Extract the complete [project ZIP](https://github.com/kavianpcx/offline-world-map/archive/refs/heads/main.zip). In that folder, run this once while online to fetch and verify pinned local copies of [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) and [PMTiles](https://github.com/protomaps/PMTiles):
+   ```bash
+   python3 tools/setup_planet_viewer.py
+   ```
+2. Get the full version 4 PMTiles from the official [Protomaps builds page](https://maps.protomaps.com/builds/) and compare its BLAKE3 hash against the one listed there (`b3sum your-file.pmtiles`). It is large: the December 12, 2026 build was about **140 GB (131 GiB)** and contained zoom levels 0–15. Sizes and current URLs change; a filesystem with large-file support and enough storage is required. Or get a smaller worldwide file with only overview zooms, or a full-detail extract for the area you need, using the [official PMTiles CLI](https://docs.protomaps.com/pmtiles/cli#extract):
+   ```bash
+   # Copy a current v4 archive URL from the builds page.
+   PLANET_URL='https://build.protomaps.com/YYYYMMDD.pmtiles'
+   pmtiles extract "$PLANET_URL" world-overview.pmtiles --maxzoom=2
+   pmtiles extract "$PLANET_URL" los-angeles.pmtiles --bbox=-118.282,34.027,-118.217,34.075 --maxzoom=15
+   ```
+   These commands download only the tile ranges needed from the archive, not the entire planet. The first is worldwide but far too coarse for street use; the second has regional street detail only. If you have the full file locally, use its path in place of `$PLANET_URL` to extract without internet. See [official download details](https://docs.protomaps.com/basemaps/downloads).
+3. Open **planet.html** (or **Open detailed map** from the overview), choose your trusted local `.pmtiles` and use the zoom or **Fit archive** controls. No API key, server, or internet is needed now. The viewer reads visible tile ranges from the selected file instead of loading the whole file into memory. Requires a recent WebGL-enabled browser; labels use system fonts and some scripts or characters may render differently. Use **index.html** for the lightweight built-in overview without any setup.
+
+The rendered vector tiles are a [selection of map layers and properties](https://docs.protomaps.com/basemaps/layers), not every record in OpenStreetMap or every street on Earth. Data coverage and names depend on the snapshot and location. **No built-in directions, street-address search, or Google Maps data.** Data is from OpenStreetMap/Natural Earth as packaged by Protomaps; keep [OpenStreetMap attribution and ODbL notices](https://www.openstreetmap.org/copyright).
+
+### Raw worldwide data for app developers
+
+If you need to process *all recorded OSM features and available tags* rather than the display subset, get the separate official [Planet OSM PBF snapshot and matching checksum](https://planet.openstreetmap.org/pbf/). This is a raw OSM database export, not a file the viewer can open. It includes OSM-mapped nodes, ways, relations and tags at that point in time, not features nobody mapped. Use an OSM-aware import pipeline (such as osmium or Planetiler) and plan disk space for processing/indexes as well as the download. Routing, geocoding, address search or custom styles need their own data-processing pipeline; a PBF or PMTiles file alone does not provide those services.
 
 ## Open it offline
 
@@ -48,10 +72,10 @@ python3 -m unittest discover -s tests -v
 node --test tests/test_geo.js
 ```
 
-The optional Chromium smoke test opens `file://` with networking disabled. Install Python Playwright and its Chromium, then run `python3 tests/browser_smoke.py`. Use `CHROME_BIN` to point at an already installed Chromium.
+The Chromium smoke tests open `file://` with networking disabled. Install Python Playwright and its Chromium, then run `python3 tests/browser_smoke.py` for the lightweight viewer. For the detailed viewer, run `python3 tests/planet_smoke.py los-angeles.pmtiles world-overview.pmtiles` after installing the assets and extracting the two archives as above. The smoke test confirms rendered roads, buildings and place labels in the high-detail region, plus global boundaries and labels at overview zoom. Use `CHROME_BIN` to point at an already installed Chromium.
 
 ## فارسی
 
 کد نمایشگر متن‌بازه و مجوز MIT داره. داده‌های Natural Earth در مالکیت عمومی هستن و نقشه از گوگل دانلود نشده.
 
-ZIP رو کامل استخراج کن و `index.html` رو باز کن. مرز کشورها، ۲۴۳ شهر و نقطهٔ جمعیتی و یه نمونهٔ واقعی از جاده‌های اطراف لس‌آنجلس، کالیفرنیا، آمریکا بدون اینترنت نمایش داده می‌شن. نقشه خیابون‌ها و مسیریابی کل دنیا رو نداره. برای نمایش جاده‌ها یا نقاط پروژهٔ خودت، فایل GeoJSON محلی رو از **Import local GeoJSON** انتخاب کن. راهنمای ساخت با داده‌های دقیق‌تر OpenStreetMap هم بالاتر هست.
+ZIP رو کامل استخراج کن و `index.html` رو باز کن. مرز کشورها، ۲۴۳ شهر و نقطهٔ جمعیتی و یه نمونهٔ واقعی از جاده‌های اطراف لس‌آنجلس، کالیفرنیا، آمریکا بدون اینترنت نمایش داده می‌شن. نقشه خیابون‌ها و مسیریابی کل دنیا رو نداره. برای نقشهٔ پرجزئیات جهانی، طبق بخش **Detailed world map** فایل کامل Protomaps رو یک‌بار جداگانه بگیر، بعد در `planet.html` آفلاین بازش کن. خودِ فایل حجیم داخل GitHub نیست. برای نمایش جاده‌ها یا نقاط پروژهٔ خودت، فایل GeoJSON محلی رو از **Import local GeoJSON** انتخاب کن. راهنمای ساخت با داده‌های دقیق‌تر OpenStreetMap هم بالاتر هست.

@@ -1,2 +1,8 @@
 __pycache__/
 *.pyc
+
+/vendor/
+/.test/
+*.pmtiles
+*.pmtiles.part
+*.osm.pbf

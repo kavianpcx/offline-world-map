@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data:; worker-src blob:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+  <title>Offline World Map · Detailed map</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="planet.css">
+  <script defer src="vendor/maplibre-gl.js"></script>
+  <script defer src="vendor/pmtiles.js"></script>
+  <script defer src="planet-style.js"></script>
+  <script defer src="planet.js"></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">OFFLINE WORLD MAP</p><h1>Detailed map</h1></div>
+    <a href="index.html">Lightweight world overview</a>
+  </header>
+  <main>
+    <div class="toolbar">
+      <label for="archive">Open a local Protomaps v4 archive</label>
+      <input id="archive" type="file" accept=".pmtiles" disabled>
+      <button id="reset" type="button" disabled>Fit archive</button>
+    </div>
+    <p id="status" role="status">Loading local map tools…</p>
+    <div id="map" aria-label="Interactive map" hidden></div>
+    <div id="about">
+      <p>Use a full world or regional <code>.pmtiles</code> file. The viewer reads only the visible tile ranges from the file without uploading it or contacting a map service.</p>
+      <p>Use the project README to install assets and obtain a Protomaps archive. Names use local system fonts.</p>
+    </div>
+  </main>
+  <footer>
+    <span>Only mapped, included data is shown. No routing or address search.</span>
+    <span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ·
+      <a href="https://docs.protomaps.com/basemaps/downloads">Protomaps</a> · Natural Earth</span>
+  </footer>
+</body>
+</html>
