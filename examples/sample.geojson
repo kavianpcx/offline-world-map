@@ -1,8 +1,8 @@
 {
   "type": "FeatureCollection",
   "features": [
-    {"type":"Feature","properties":{"name":"Sample park (illustrative)"},"geometry":{"type":"Polygon","coordinates":[[[51.385,35.708],[51.397,35.708],[51.397,35.716],[51.385,35.716],[51.385,35.708]]]}},
-    {"type":"Feature","properties":{"name":"Sample path (illustrative)"},"geometry":{"type":"LineString","coordinates":[[51.38,35.712],[51.392,35.711],[51.408,35.72]]}},
-    {"type":"Feature","properties":{"name":"Sample pin (illustrative)"},"geometry":{"type":"Point","coordinates":[51.392,35.712]}}
+    {"type":"Feature","properties":{"name":"Sample park (illustrative)"},"geometry":{"type":"Polygon","coordinates":[[[-118.248,34.044],[-118.236,34.044],[-118.236,34.052],[-118.248,34.052],[-118.248,34.044]]]}},
+    {"type":"Feature","properties":{"name":"Sample path (illustrative)"},"geometry":{"type":"LineString","coordinates":[[-118.253,34.048],[-118.241,34.047],[-118.225,34.056]]}},
+    {"type":"Feature","properties":{"name":"Sample pin (illustrative)"},"geometry":{"type":"Point","coordinates":[-118.241,34.048]}}
   ]
 }

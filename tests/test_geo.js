@@ -7,7 +7,7 @@ require("../geo.js");
 const {prepare, project, limits} = globalThis.OfflineWorldGeo;
 const f = (type, coordinates) => ({type:"Feature", properties:{name:"ok"}, geometry:{type,coordinates}});
 test("real projection, sample geometry types and tight bounds", () => {
-  assert.deepEqual(project([51, 35]), [231, 55]);
+  assert.deepEqual(project([-118, 34]), [62, 56]);
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, "../examples/sample.geojson"), "utf8"));
   const layer = prepare(data);
   assert.deepEqual(layer.marks.map(m => m.kind), ["area", "line", "point"]);

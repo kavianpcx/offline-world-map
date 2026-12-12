@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="data/world-data.js"></script>
   <script defer src="data/places-data.js"></script>
-  <script defer src="examples/tehran-roads-data.js"></script>
+  <script defer src="examples/los-angeles-roads-data.js"></script>
   <script defer src="geo.js"></script>
   <script defer src="viewer.js"></script>
 </head>
@@ -21,7 +21,7 @@
     <section class="panel" aria-label="World map viewer">
       <div class="toolbar">
         <label for="country">Find a country, territory, or city</label>
-        <input id="country" type="search" autocomplete="off" placeholder="e.g. Iran or ایران" aria-controls="matches">
+        <input id="country" type="search" autocomplete="off" placeholder="e.g. Los Angeles or لس آنجلس" aria-controls="matches">
         <div class="buttons" aria-label="Map controls">
           <button type="button" id="minus" aria-label="Zoom out">−</button>
           <button type="button" id="plus" aria-label="Zoom in">+</button>
@@ -32,7 +32,7 @@
         <label><input id="toggle-places" type="checkbox" checked> Cities</label>
         <label for="overlay-file">Import local GeoJSON</label>
         <input id="overlay-file" type="file" accept=".geojson,.json,application/geo+json,application/json" aria-describedby="overlay-status">
-        <button id="sample-overlay" type="button">Try Tehran roads</button>
+        <button id="sample-overlay" type="button">Try Los Angeles roads</button>
         <button id="clear-overlay" type="button" disabled>Clear layer</button>
         <span id="overlay-status" role="status">No custom layer</span>
       </div>
@@ -54,6 +54,7 @@
     <div class="downloads">
       <a id="download" href="data/world.geojson" download="world.geojson">Country GeoJSON</a>
       <a id="download-places" href="data/places.geojson" download="places.geojson">City GeoJSON</a>
+      <a id="download-la-roads" href="examples/los-angeles-roads.geojson" download="los-angeles-roads.geojson">LA road GeoJSON</a>
     </div>
   </footer>
 </body>

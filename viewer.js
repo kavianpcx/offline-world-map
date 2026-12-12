@@ -19,6 +19,7 @@
   };
   registerDownload("download", window.WORLD_DATA);
   registerDownload("download-places", window.PLACES_DATA);
+  registerDownload("download-la-roads", window.LOS_ANGELES_ROADS);
   const svg = (tag, attrs, parent) => {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -161,7 +162,7 @@
   clear.addEventListener("click", clearOverlay);
   get("sample-overlay").addEventListener("click", () => {
     fileInput.value = "";
-    setOverlay(window.TEHRAN_ROADS, {label: "Natural Earth · Tehran-area road sample"});
+    setOverlay(window.LOS_ANGELES_ROADS, {label: "Natural Earth · Los Angeles, USA road sample"});
   });
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files?.[0];

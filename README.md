@@ -5,15 +5,15 @@ An **MIT-licensed** map viewer and reusable offline GeoJSON, with no API key, ma
 | Layer | Included | Scale / detail |
 | --- | --- | --- |
 | [Countries and territories](data/world.geojson) | 177 polygon features | Global overview, Natural Earth 1:110m |
-| [Cities and towns](data/places.geojson) | 243 searchable points, including Tehran | Selected populated places, Natural Earth 1:110m |
-| [Tehran road example](examples/tehran-roads.geojson) | 9 real Natural Earth road features | Small 1:10m regional example; not a street network |
+| [Cities and towns](data/places.geojson) | 243 searchable points, including Los Angeles | Selected populated places, Natural Earth 1:110m |
+| [Los Angeles road example](examples/los-angeles-roads.geojson) | 29 real Natural Earth road features | Small 1:10m regional example; not a street network |
 | Custom overlay | Your local GeoJSON file | Detail depends on the data you supply |
 
 ## Open it offline
 
 1. [Download the ZIP](https://github.com/kavianpcx/offline-world-map/archive/refs/heads/main.zip) and extract the **whole** archive.
-2. Open **index.html**. Search `تهران` or `Tehran`, toggle cities, select a country, or drag and zoom.
-3. Click **Try Tehran roads** to see a genuine sample. To use your own roads, areas or pins, select **Import local GeoJSON**. Nothing in that file is uploaded. You can try it with [the illustrative three-geometry file](examples/sample.geojson).
+2. Open **index.html**. Search `لس آنجلس` or `Los Angeles`, toggle cities, select a country, or drag and zoom.
+3. Click **Try Los Angeles roads** to see a genuine sample of Los Angeles, California, USA, including mapped portions of I-5, I-10, and I-405. The **LA road GeoJSON** link downloads that layer without internet. To use your own roads, areas or pins, select **Import local GeoJSON**. Nothing in that file is uploaded. You can try it with [the illustrative three-geometry file](examples/sample.geojson).
 
 ## Reuse it in an app
 
@@ -25,7 +25,7 @@ An **MIT-licensed** map viewer and reusable offline GeoJSON, with no API key, ma
 const result = window.OfflineWorldMap.setOverlay({
   type: "Feature",
   properties: { name: "My delivery hub" },
-  geometry: { type: "Point", coordinates: [51.389, 35.689] }
+  geometry: { type: "Point", coordinates: [-118.243, 34.052] }
 }, { label: "Delivery hubs", fit: true });
 console.log(result); // { features: 1, positions: 1 }
 window.OfflineWorldMap.clearOverlay();
@@ -37,7 +37,7 @@ Each successful import replaces the previous custom overlay. Supported geometrie
 
 ## Data provenance and tests
 
-[Made with Natural Earth](https://www.naturalearthdata.com/), [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/) from [v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2). Countries and places use reduced attributes and 3-decimal coordinate rounding. The road example selects lines with a vertex in the Tehran-area box listed in `tools/build_road_example.py` and retains those lines at 5 decimals. It is not complete street-level coverage. Upstream files are checked against SHA-256 before building. Boundaries reflect upstream cartographic choices. [Google’s terms prohibit bulk downloads and rehosting](https://cloud.google.com/maps-platform/terms), so this is not Google Maps data.
+[Made with Natural Earth](https://www.naturalearthdata.com/), [public-domain data](https://www.naturalearthdata.com/about/terms-of-use/) from [v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2). Countries and places use reduced attributes and 3-decimal coordinate rounding. The road example selects lines with a vertex in the Los Angeles-area box listed in `tools/build_road_example.py` and retains those lines at 5 decimals. It is not complete street-level coverage. Upstream files are checked against SHA-256 before building. Boundaries reflect upstream cartographic choices. [Google’s terms prohibit bulk downloads and rehosting](https://cloud.google.com/maps-platform/terms), so this is not Google Maps data.
 
 ```bash
 python3 tools/build_data.py
@@ -54,4 +54,4 @@ The optional Chromium smoke test opens `file://` with networking disabled. Insta
 
 کد نمایشگر متن‌بازه و مجوز MIT داره. داده‌های Natural Earth در مالکیت عمومی هستن و نقشه از گوگل دانلود نشده.
 
-ZIP رو کامل استخراج کن و `index.html` رو باز کن. مرز کشورها، ۲۴۳ شهر و نقطهٔ جمعیتی و یه نمونهٔ واقعی از جاده‌های اطراف تهران بدون اینترنت نمایش داده می‌شن. نقشه خیابون‌ها و مسیریابی کل دنیا رو نداره. برای نمایش جاده‌ها یا نقاط پروژهٔ خودت، فایل GeoJSON محلی رو از **Import local GeoJSON** انتخاب کن. راهنمای ساخت با داده‌های دقیق‌تر OpenStreetMap هم بالاتر هست.
+ZIP رو کامل استخراج کن و `index.html` رو باز کن. مرز کشورها، ۲۴۳ شهر و نقطهٔ جمعیتی و یه نمونهٔ واقعی از جاده‌های اطراف لس‌آنجلس، کالیفرنیا، آمریکا بدون اینترنت نمایش داده می‌شن. نقشه خیابون‌ها و مسیریابی کل دنیا رو نداره. برای نمایش جاده‌ها یا نقاط پروژهٔ خودت، فایل GeoJSON محلی رو از **Import local GeoJSON** انتخاب کن. راهنمای ساخت با داده‌های دقیق‌تر OpenStreetMap هم بالاتر هست.

@@ -36,9 +36,9 @@ with sync_playwright() as pw:
         page.get_by_role("button", name="Reset").click()
         expect(map_svg).to_have_attribute("viewBox", "0 0 360 180")
         expect(page.locator("#status")).to_contain_text("World overview")
-        search.fill("تهران")
+        search.fill("لس آنجلس")
         search.press("Enter")
-        expect(page.locator("#status")).to_contain_text("Tehran")
+        expect(page.locator("#status")).to_contain_text("Los Angeles")
         expect(city_toggle).to_be_checked()
         expect(page.locator("#places circle.selected")).to_have_count(1)
         page.get_by_role("button", name="Zoom in").click()
@@ -51,9 +51,18 @@ with sync_playwright() as pw:
         with page.expect_download() as downloaded:
             page.get_by_role("link", name="City GeoJSON").click()
         assert json.loads(downloaded.value.path().read_bytes()) == json.loads((root / "data/places.geojson").read_bytes())
-        page.get_by_role("button", name="Try Tehran roads").click()
-        expect(page.locator("#overlay .line")).to_have_count(9)
-        assert float(map_svg.get_attribute("viewBox").split()[2]) < 5
+        with page.expect_download() as downloaded:
+            page.get_by_role("link", name="LA road GeoJSON").click()
+        assert downloaded.value.suggested_filename == "los-angeles-roads.geojson"
+        assert json.loads(downloaded.value.path().read_bytes()) == json.loads(
+            (root / "examples/los-angeles-roads.geojson").read_bytes()
+        )
+        page.get_by_role("button", name="Try Los Angeles roads").click()
+        expect(page.locator("#overlay-status")).to_contain_text("Los Angeles, USA")
+        expect(page.locator("#overlay .line")).to_have_count(29)
+        expect(page.locator("#overlay title").filter(has_text="I-405").first).to_have_count(1)
+        x, y, width, height = map(float, map_svg.get_attribute("viewBox").split())
+        assert 0 < width < 2 and x < 61.768 < x + width and y < 55.951 < y + height
         layer_input = page.get_by_label("Import local GeoJSON")
         layer_input.set_input_files(root / "examples/sample.geojson")
         expect(page.locator("#overlay-status")).to_contain_text("sample.geojson: 3 features")
@@ -68,7 +77,7 @@ with sync_playwright() as pw:
         expect(page.locator("#overlay > *")).to_have_count(0)
         out = page.evaluate("""() => OfflineWorldMap.setOverlay({
           type: 'Feature', properties: {name: '<img src=x>'},
-          geometry: {type: 'Point', coordinates:[51,35]}
+          geometry: {type: 'Point', coordinates:[-118.243,34.052]}
         }, {fit: false, label:'Developer layer'})""")
         assert out == {"features": 1, "positions": 1}
         expect(page.locator("#overlay title")).to_have_text("<img src=x>")
@@ -76,4 +85,4 @@ with sync_playwright() as pw:
         assert not errors, errors
         assert urls and all(url.startswith(("file:", "blob:")) for url in urls), urls
         page.close()
-    print("PASS: file:// offline, desktop & mobile, country and city searches, two exact downloads, local imports, safe error/clear, and developer API")
+    print("PASS: file:// offline, desktop & mobile, country and city searches, three matching downloads, local imports, safe error/clear, and developer API")

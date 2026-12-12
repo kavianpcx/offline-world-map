@@ -58,6 +58,9 @@ class MapDataTest(unittest.TestCase):
         self.assertTrue(capital["properties"]["capital"])
         self.assertEqual((ROOT / "data/places-data.js").read_bytes(),
                          b"window.PLACES_DATA = " + raw.rstrip(b"\n") + b";\n")
+        city = next(f for f in places if f["properties"]["name"] == "Los Angeles")
+        self.assertEqual(city["properties"]["nameFa"], "لس آنجلس")
+        self.assertEqual(city["properties"]["country"], "United States of America")
 
     def test_city_build_rejects_unpinned_source(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -66,13 +69,14 @@ class MapDataTest(unittest.TestCase):
                 build_places(b"wrong source", path)
             self.assertFalse(path.exists())
 
-    def test_tehran_roads_example(self):
-        raw = (ROOT / "examples/tehran-roads.geojson").read_bytes()
+    def test_los_angeles_roads_example(self):
+        raw = (ROOT / "examples/los-angeles-roads.geojson").read_bytes()
         features = json.loads(raw)["features"]
-        self.assertEqual(len(features), 9)
+        self.assertEqual(len(features), 29)
+        self.assertTrue({"5", "10", "405"}.issubset({f["properties"]["route"] for f in features}))
         for f in features:
             self.assertEqual(f["geometry"]["type"], "LineString")
-            self.assertTrue(any(51.30 < x < 51.52 and 35.59 < y < 35.86
+            self.assertTrue(any(-118.55 < x < -118.05 and 33.85 < y < 34.20
                                 for x, y in f["geometry"]["coordinates"]))
-        self.assertEqual((ROOT / "examples/tehran-roads-data.js").read_bytes(),
-                         b"window.TEHRAN_ROADS = " + raw.rstrip(b"\n") + b";\n")
+        self.assertEqual((ROOT / "examples/los-angeles-roads-data.js").read_bytes(),
+                         b"window.LOS_ANGELES_ROADS = " + raw.rstrip(b"\n") + b";\n")
