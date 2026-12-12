@@ -1,5 +1,7 @@
 # Offline World Map
 
+This viewer is open-source under the [MIT License](LICENSE). The bundled Natural Earth data is public domain.
+
 A reusable vector map of the world for offline apps. It includes a global country-boundary layer with **177 country and territory features**, plus a browser viewer with zoom, drag, and English/Persian search. It doesn't call a maps API, require a server, or include third-party fonts or JavaScript packages.
 
 ## Open the map
@@ -31,5 +33,7 @@ Optional browser smoke test with Playwright for Python and a Chromium install:
 `python3 tests/browser_smoke.py`. Use `CHROME_BIN` to specify your Chromium executable if needed.
 
 ## فارسی
+
+کد نمایشگر متن‌بازه و مجوز MIT داره. داده‌های Natural Earth در مالکیت عمومی هستن.
 
 فایل ZIP رو دانلود و کامل استخراج کن، بعد `index.html` رو باز کن. نقشه و جست‌وجوی فارسی/انگلیسی بدون اینترنت و بدون کلید API کار می‌کنن. برای استفاده توی اپ خودت، `data/world.geojson` رو به‌عنوان فایل محلی همراه اپ بگذار. این نسخه مرز کشورها رو در مقیاس جهانی نشون می‌ده، نه خیابون، آدرس یا مسیریابی. داده‌ها از Natural Earth هستن، نه Google Maps.
