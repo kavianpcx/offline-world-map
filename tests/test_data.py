@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from tools.build_data import build
+from tools.build_places import build as build_places
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = (ROOT / "data/world.geojson").read_bytes()
@@ -43,3 +44,35 @@ class MapDataTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build(b"wrong source", path)
             self.assertFalse(path.exists())
+
+    def test_city_coverage_and_parity(self):
+        raw = (ROOT / "data/places.geojson").read_bytes()
+        places = json.loads(raw)["features"]
+        self.assertEqual(len(places), 243)
+        self.assertEqual(len({f["id"] for f in places}), len(places))
+        self.assertTrue(all(f["geometry"]["type"] == "Point" for f in places))
+        self.assertTrue(all(-180 <= lon <= 180 and -90 <= lat <= 90
+                            for lon, lat in (f["geometry"]["coordinates"] for f in places)))
+        capital = next(f for f in places if f["properties"]["name"] == "Tehran")
+        self.assertEqual(capital["properties"]["nameFa"], "تهران")
+        self.assertTrue(capital["properties"]["capital"])
+        self.assertEqual((ROOT / "data/places-data.js").read_bytes(),
+                         b"window.PLACES_DATA = " + raw.rstrip(b"\n") + b";\n")
+
+    def test_city_build_rejects_unpinned_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "data"
+            with self.assertRaises(ValueError):
+                build_places(b"wrong source", path)
+            self.assertFalse(path.exists())
+
+    def test_tehran_roads_example(self):
+        raw = (ROOT / "examples/tehran-roads.geojson").read_bytes()
+        features = json.loads(raw)["features"]
+        self.assertEqual(len(features), 9)
+        for f in features:
+            self.assertEqual(f["geometry"]["type"], "LineString")
+            self.assertTrue(any(51.30 < x < 51.52 and 35.59 < y < 35.86
+                                for x, y in f["geometry"]["coordinates"]))
+        self.assertEqual((ROOT / "examples/tehran-roads-data.js").read_bytes(),
+                         b"window.TEHRAN_ROADS = " + raw.rstrip(b"\n") + b";\n")

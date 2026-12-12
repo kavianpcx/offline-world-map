@@ -4,12 +4,21 @@
   const map = get("map"), land = get("land"), status = get("status");
   const search = get("country"), matches = get("matches");
   const world = window.WORLD_DATA?.features;
-  if (!Array.isArray(world) || !world.length) {
+  const cities = window.PLACES_DATA?.features;
+  const geo = window.OfflineWorldGeo;
+  if (!Array.isArray(world) || !world.length || !Array.isArray(cities) || !geo) {
     status.textContent = "Local data missing. Extract the entire project folder and reopen index.html.";
     return;
   }
-  get("download").href = URL.createObjectURL(new Blob([JSON.stringify(window.WORLD_DATA) + "\n"],
-    {type: "application/geo+json"}));
+  const layers = get("overlay"), cityLayer = get("places"), live = get("overlay-status");
+  const fileInput = get("overlay-file"), clear = get("clear-overlay");
+  const toggle = get("toggle-places");
+  const registerDownload = (id, value) => {
+    get(id).href = URL.createObjectURL(new Blob([JSON.stringify(value) + "\n"],
+      {type: "application/geo+json"}));
+  };
+  registerDownload("download", window.WORLD_DATA);
+  registerDownload("download-places", window.PLACES_DATA);
   const svg = (tag, attrs, parent) => {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -17,15 +26,18 @@
     return node;
   };
   const full = () => ({ x: 0, y: 0, w: 360, h: 180 });
-  let view = full(), selected, pan, suppressClick = false;
+  let view = full(), selected, pan, suppressClick = false, importVersion = 0;
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const redraw = () => {
     view.x = clamp(view.x, 0, 360 - view.w);
     view.y = clamp(view.y, 0, 180 - view.h);
     map.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+    const r = view.w / 360;
+    for (const mark of cityLayer.children) mark.setAttribute("r", r * 1.03);
+    for (const mark of layers.querySelectorAll("circle")) mark.setAttribute("r", r * 2.2);
   };
   const zoom = factor => {
-    const w = clamp(view.w * factor, 24, 360), h = w / 2;
+    const w = clamp(view.w * factor, 0.06, 360), h = w / 2;
     view = { x: view.x + (view.w - w) / 2, y: view.y + (view.h - h) / 2, w, h };
     redraw();
   };
@@ -44,27 +56,46 @@
     const main = polygons.reduce((a, b) => a[0].length >= b[0].length ? a : b)[0];
     const path = svg("path", {d: pathData(polygons), "fill-rule": "evenodd", "data-id": feature.id}, land);
     svg("title", {}, path).textContent = p.name;
-    features.set(feature.id, { path, main, p });
+    features.set(feature.id, { path, main, p, type: "Country / territory" });
   }
+  for (const feature of cities) {
+    const p = feature.properties;
+    const point = feature.geometry.coordinates;
+    const [cx, cy] = geo.project(point);
+    const path = svg("circle", {cx, cy, r: 1.03, "class": p.capital ? "capital" : "",
+      "data-id": "city:" + feature.id}, cityLayer);
+    svg("title", {}, path).textContent = p.name + " · " + p.country;
+    features.set("city:" + feature.id, {path, main: [point], p, type: "City"});
+  }
+  function focusBounds([left, top, right, bottom], minWidth = 24) {
+    const w = clamp(Math.max(right - left, 2 * (bottom - top)) * 1.3, minWidth, 360);
+    view = { x: (left + right - w) / 2, y: (top + bottom - w / 2) / 2, w, h: w / 2 };
+    redraw();
+  }
+  toggle.addEventListener("change", () => {
+    if (toggle.checked) cityLayer.removeAttribute("display");
+    else cityLayer.setAttribute("display", "none");
+  });
   status.textContent = defaultStatus;
   function show(entry, focus) {
     selected?.path.classList.remove("selected");
     selected = entry;
     entry.path.classList.add("selected");
-    status.textContent = `${entry.p.name} · ${entry.p.nameFa} · ${entry.p.continent}`;
+    if (entry.type === "City" && !toggle.checked) {
+      toggle.checked = true; cityLayer.removeAttribute("display");
+    }
+    status.textContent = `${entry.p.name} · ${entry.p.nameFa} · ${entry.p.continent || entry.p.country}`;
     if (focus) {
       const xs = entry.main.map(([lon]) => lon + 180), ys = entry.main.map(([, lat]) => 90 - lat);
       const left = Math.min(...xs), right = Math.max(...xs);
       const top = Math.min(...ys), bottom = Math.max(...ys);
-      const w = clamp(Math.max(right - left, 2 * (bottom - top)) * 1.3, 24, 360);
-      view = { x: (left + right - w) / 2, y: (top + bottom - w / 2) / 2, w, h: w / 2 };
-      redraw();
+      focusBounds([left, top, right, bottom], entry.type === "City" ? 6 : 24);
     }
   }
   function searchEntries(q) {
     const norm = s => s.toLowerCase().replaceAll("ي", "ی").replaceAll("ك", "ک");
     return [...features.values()].filter(({p}) => [p.name, p.nameFa, p.code]
-      .some(label => norm(label).includes(norm(q)))).slice(0, 12);
+      .some(label => label && norm(label).includes(norm(q)))).slice(0, 12);
   }
   search.addEventListener("input", () => {
     matches.replaceChildren();
@@ -78,7 +109,7 @@
     for (const entry of found) {
       const li = document.createElement("li"), button = document.createElement("button");
       button.type = "button";
-      button.textContent = `${entry.p.name} · ${entry.p.nameFa}`;
+      button.textContent = `${entry.p.name} · ${entry.p.nameFa} (${entry.type})`;
       button.addEventListener("click", () => choose(entry));
       li.append(button); matches.append(li);
     }
@@ -96,6 +127,59 @@
     selected?.path.classList.remove("selected");
     selected = null; view = full(); redraw();
     search.value = ""; matches.hidden = true; status.textContent = defaultStatus;
+  });
+  function report(message, isError = false) {
+    live.textContent = message;
+    live.dataset.error = String(isError);
+  }
+  function setOverlay(input, options = {}) {
+    const layer = geo.prepare(input);
+    const next = document.createDocumentFragment();
+    for (const mark of layer.marks) {
+      const node = mark.kind === "point"
+        ? svg("circle", {cx: mark.xy[0], cy: mark.xy[1], r: 2.2, "class": "point"}, next)
+        : svg("path", {d: mark.d, "fill-rule": "evenodd", "class": mark.kind}, next);
+      if (mark.name) svg("title", {}, node).textContent = mark.name;
+    }
+    ++importVersion;
+    layers.replaceChildren(next);
+    clear.disabled = false;
+    const label = typeof options.label === "string" ? options.label.slice(0, 100) : "Custom layer";
+    report(`${label}: ${layer.features} features`);
+    if (options.fit !== false) focusBounds(layer.bounds, 0.06);
+    else redraw();
+    return {features: layer.features, positions: layer.positions};
+  }
+  function clearOverlay() {
+    ++importVersion;
+    layers.replaceChildren();
+    fileInput.value = "";
+    clear.disabled = true;
+    report("No custom layer");
+  }
+  window.OfflineWorldMap = Object.freeze({setOverlay, clearOverlay});
+  clear.addEventListener("click", clearOverlay);
+  get("sample-overlay").addEventListener("click", () => {
+    fileInput.value = "";
+    setOverlay(window.TEHRAN_ROADS, {label: "Natural Earth · Tehran-area road sample"});
+  });
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const version = ++importVersion;
+    try {
+      if (file.size > geo.limits.bytes) throw new Error("File must be 4 MiB or smaller.");
+      const text = await file.text();
+      if (version !== importVersion) return;
+      let input;
+      try { input = JSON.parse(text); }
+      catch { throw new Error("The selected file is not valid JSON."); }
+      setOverlay(input, {label: file.name});
+    } catch (error) {
+      if (version !== importVersion) return;
+      report(error.message + (layers.childElementCount ? " Previous layer kept." : ""), true);
+      fileInput.value = "";
+    }
   });
   map.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -120,7 +204,7 @@
     });
   map.addEventListener("click", event => {
     if (suppressClick) { suppressClick = false; return; }
-    const entry = features.get(event.target.closest("path[data-id]")?.dataset.id);
+    const entry = features.get(event.target.closest("[data-id]")?.dataset.id);
     if (entry) show(entry, false);
   });
 })();

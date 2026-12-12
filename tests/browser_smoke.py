@@ -15,10 +15,14 @@ with sync_playwright() as pw:
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto((root / "index.html").as_uri())
         expect(page.locator("#land path")).to_have_count(177)
+        expect(page.locator("#places circle")).to_have_count(243)
+        city_toggle = page.get_by_role("checkbox", name="Cities")
+        city_toggle.uncheck()
+        expect(page.locator("#places")).to_have_attribute("display", "none")
         search = page.get_by_role("searchbox")
         search.fill("ایران")
         search.press("Enter")
-        expect(page.get_by_role("status")).to_contain_text("Iran")
+        expect(page.locator("#status")).to_contain_text("Iran")
         expect(page.locator("#land path.selected")).to_have_count(1)
         map_svg = page.locator("#map")
         zoomed = map_svg.get_attribute("viewBox")
@@ -31,16 +35,45 @@ with sync_playwright() as pw:
         assert map_svg.get_attribute("viewBox") != zoomed
         page.get_by_role("button", name="Reset").click()
         expect(map_svg).to_have_attribute("viewBox", "0 0 360 180")
-        expect(page.get_by_role("status")).to_contain_text("World overview")
+        expect(page.locator("#status")).to_contain_text("World overview")
+        search.fill("تهران")
+        search.press("Enter")
+        expect(page.locator("#status")).to_contain_text("Tehran")
+        expect(city_toggle).to_be_checked()
+        expect(page.locator("#places circle.selected")).to_have_count(1)
         page.get_by_role("button", name="Zoom in").click()
         assert map_svg.get_attribute("viewBox") != "0 0 360 180"
         search.fill("no-such-country")
         expect(page.get_by_text("No matches")).to_be_visible()
         with page.expect_download() as downloaded:
-            page.get_by_role("link", name="Download GeoJSON").click()
+            page.get_by_role("link", name="Country GeoJSON").click()
         assert json.loads(downloaded.value.path().read_bytes()) == json.loads((root / "data/world.geojson").read_bytes())
+        with page.expect_download() as downloaded:
+            page.get_by_role("link", name="City GeoJSON").click()
+        assert json.loads(downloaded.value.path().read_bytes()) == json.loads((root / "data/places.geojson").read_bytes())
+        page.get_by_role("button", name="Try Tehran roads").click()
+        expect(page.locator("#overlay .line")).to_have_count(9)
+        assert float(map_svg.get_attribute("viewBox").split()[2]) < 5
+        layer_input = page.get_by_label("Import local GeoJSON")
+        layer_input.set_input_files(root / "examples/sample.geojson")
+        expect(page.locator("#overlay-status")).to_contain_text("sample.geojson: 3 features")
+        expect(page.locator("#overlay .area")).to_have_count(1)
+        expect(page.locator("#overlay .line")).to_have_count(1)
+        expect(page.locator("#overlay .point")).to_have_count(1)
+        assert float(map_svg.get_attribute("viewBox").split()[2]) < 0.1
+        layer_input.set_input_files({"name": "invalid.geojson", "mimeType": "application/geo+json", "buffer": b"{"})
+        expect(page.locator("#overlay-status")).to_contain_text("Previous layer kept")
+        expect(page.locator("#overlay .line")).to_have_count(1)
+        page.get_by_role("button", name="Clear layer").click()
+        expect(page.locator("#overlay > *")).to_have_count(0)
+        out = page.evaluate("""() => OfflineWorldMap.setOverlay({
+          type: 'Feature', properties: {name: '<img src=x>'},
+          geometry: {type: 'Point', coordinates:[51,35]}
+        }, {fit: false, label:'Developer layer'})""")
+        assert out == {"features": 1, "positions": 1}
+        expect(page.locator("#overlay title")).to_have_text("<img src=x>")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         assert urls and all(url.startswith(("file:", "blob:")) for url in urls), urls
         page.close()
-    print("PASS: file:// offline, desktop & mobile, Persian search, drag, zoom, reset and matching GeoJSON download")
+    print("PASS: file:// offline, desktop & mobile, country and city searches, two exact downloads, local imports, safe error/clear, and developer API")

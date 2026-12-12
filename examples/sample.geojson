@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"name":"Sample park (illustrative)"},"geometry":{"type":"Polygon","coordinates":[[[51.385,35.708],[51.397,35.708],[51.397,35.716],[51.385,35.716],[51.385,35.708]]]}},
+    {"type":"Feature","properties":{"name":"Sample path (illustrative)"},"geometry":{"type":"LineString","coordinates":[[51.38,35.712],[51.392,35.711],[51.408,35.72]]}},
+    {"type":"Feature","properties":{"name":"Sample pin (illustrative)"},"geometry":{"type":"Point","coordinates":[51.392,35.712]}}
+  ]
+}

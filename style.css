@@ -35,3 +35,18 @@ button:hover { background: #35534b; }
 footer { padding: .75rem 0; }
 a { color: #a4e7c2; }
 @media (max-width: 520px) { .toolbar label { width: 100%; } .buttons { flex-shrink: 0; } }
+.layers { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: 0 .7rem .65rem; }
+.layers label, .layers span { font-size: .82rem; color: var(--muted); }
+.layers input[type=checkbox] { min-height: initial; vertical-align: middle; accent-color: #8be3b5; }
+.layers input[type=file] { min-width: 0; max-width: 18rem; font-size: .8rem; }
+.layers button { font-size: .8rem; }
+.layers button:disabled { opacity: .48; cursor: default; }
+.layers [data-error=true] { color: #ffbfad; }
+.downloads { display: flex; flex-wrap: wrap; gap: .8rem; }
+#places circle { fill: #f7e9c2; fill-opacity: .85; stroke: #1a2c2d; stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; }
+#places circle.capital { fill: #ffbd71; }
+#places circle.selected { fill: #fff; stroke: #f0a94b; stroke-width: 2; }
+#overlay .area { fill: #40dfa4; fill-opacity: .28; stroke: #8bffd4; }
+#overlay .line { fill: none; stroke: #84d9ff; stroke-width: 2; }
+#overlay .point { fill: #ff9dec; stroke: #45244e; }
+#overlay path, #overlay circle { vector-effect: non-scaling-stroke; }

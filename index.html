@@ -7,6 +7,9 @@
   <title>Offline World Map</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="data/world-data.js"></script>
+  <script defer src="data/places-data.js"></script>
+  <script defer src="examples/tehran-roads-data.js"></script>
+  <script defer src="geo.js"></script>
   <script defer src="viewer.js"></script>
 </head>
 <body>
@@ -17,7 +20,7 @@
   <main>
     <section class="panel" aria-label="World map viewer">
       <div class="toolbar">
-        <label for="country">Find a country or territory</label>
+        <label for="country">Find a country, territory, or city</label>
         <input id="country" type="search" autocomplete="off" placeholder="e.g. Iran or ایران" aria-controls="matches">
         <div class="buttons" aria-label="Map controls">
           <button type="button" id="minus" aria-label="Zoom out">−</button>
@@ -25,10 +28,20 @@
           <button type="button" id="reset">Reset</button>
         </div>
       </div>
+      <div class="layers" aria-label="Map layers">
+        <label><input id="toggle-places" type="checkbox" checked> Cities</label>
+        <label for="overlay-file">Import local GeoJSON</label>
+        <input id="overlay-file" type="file" accept=".geojson,.json,application/geo+json,application/json" aria-describedby="overlay-status">
+        <button id="sample-overlay" type="button">Try Tehran roads</button>
+        <button id="clear-overlay" type="button" disabled>Clear layer</button>
+        <span id="overlay-status" role="status">No custom layer</span>
+      </div>
       <ul id="matches" aria-label="Search results" hidden></ul>
-      <svg id="map" viewBox="0 0 360 180" role="img" aria-label="World countries map; use search to select a country" xmlns="http://www.w3.org/2000/svg">
+      <svg id="map" viewBox="0 0 360 180" role="img" aria-label="World countries map; use search to select a country or city" xmlns="http://www.w3.org/2000/svg">
         <g id="grid" aria-hidden="true"></g>
         <g id="land"></g>
+        <g id="places"></g>
+        <g id="overlay"></g>
       </svg>
       <div class="status">
         <span id="status" role="status">Loading local map…</span>
@@ -38,7 +51,10 @@
   </main>
   <footer>
     <span>Made with Natural Earth · Public-domain map data</span>
-    <a id="download" href="data/world.geojson" download="world.geojson">Download GeoJSON</a>
+    <div class="downloads">
+      <a id="download" href="data/world.geojson" download="world.geojson">Country GeoJSON</a>
+      <a id="download-places" href="data/places.geojson" download="places.geojson">City GeoJSON</a>
+    </div>
   </footer>
 </body>
 </html>
